@@ -1,38 +1,48 @@
 # Product requirements — ClinicQueue
 
-Status: approved for build. Budget envelope: ₹28,000.
+Status: proposed for client confirmation. Budget envelope: ₹28,000. BRD, per-feature behavior and open decisions: `PILOT_SPEC.md`.
 
-## Business problem
-Clinics have crowded waiting halls. The original business claims are supplied assumptions, not independently validated market statistics.
+## Business need and payer
+
+Clinics have crowded waiting halls and patients cannot tell when to return. The buyer is the owner/manager of one clinic or hospital OPD; the buyer pays the studio **₹28,000** and pays WhatsApp/hosting/message fees directly. Today reception calls names or numbers verbally and patients wait in the room. The job is to issue one queue's tokens, show an anonymous live display, let reception call/skip/finish and send an opt-in estimated-turn WhatsApp alert. The buyer can show an orderly token flow without clinical integration.
 
 ## Users and intended result
-- **Business owner/operator:** Clinic / Hospital OPD; approves settings, outputs and exceptions.
-- **End user/data subject:** the customer, member, applicant, signer or other affected person where the workflow requires one. Exact permissions and consent are confirmed at kickoff; no public signup by default.
+
+- **Reception/operator:** configures the queue, issues tokens, calls/skips/recalls/finishes and views notification status.
+- **Public display viewer:** sees only approved token numbers/status/ETA; no name, phone or clinical data.
+- **Patient/token holder:** receives an opt-in notification and views the public display; cannot operate the queue.
+- **Worker/service:** computes ETA and sends notifications; cannot operate tokens or change queue configuration. See `PILOT_SPEC.md` for the permission matrix.
 
 ## Pilot functional requirements
-1. **F1:** Issue tokens for one clinic queue.
-2. **F2:** Show live anonymous token display.
-3. **F3:** Let reception call, skip and finish a token.
-4. **F4:** Send opt-in estimated-turn notification.
+
+1. **F1:** Issue unique daily tokens for one clinic queue with approved sequence/reset and consent.
+2. **F2:** Show a live anonymous token display with only approved public fields and reconnect/stale state.
+3. **F3:** Let reception call, skip, recall and finish tokens with valid transitions, audit and concurrency guards.
+4. **F4:** Send an opt-in estimated-turn WhatsApp notification with consent, provider status and idempotent retry.
 
 ## Main user journey
-The operator configures the approved inputs and provider sandbox → submits one eligible case → reviews the primary result → approves any external action → confirms the result/history. Human fallback remains available if an integration or model fails.
+
+Reception issues a token and the patient opts in. The public display shows the anonymous queue. Reception calls/skips/finishes tokens, and the worker sends an estimated-turn alert when eligible. Provider failure remains visible for retry; duplicate requests do not duplicate tokens or messages. ETA is an operational estimate, not a guaranteed ten-minute promise.
 
 Domain lifecycle proposal: `waiting → called → serving → completed;waiting → skipped → waiting`.
 
 ## Acceptance and success evidence
-- Demonstrate F1–F4 using client-approved synthetic fixtures and retain sanitized evidence in the handover checklist.
-- Validate one normal case, one invalid input, one permission failure and one provider failure before go-live. See TESTING_STRATEGY.md for feature-specific checks.
-- No unsupported claims of accuracy, legal/tax compliance, saved costs, revenue uplift or production performance. Agree numeric targets using a real representative pilot dataset before acceptance.
-- For asynchronous actions, show queued/failed/retry state rather than an incorrect success message. No silent data loss or duplicate external action on a retried input.
+
+- Demonstrate F1–F4 using the pass/fail cases in `../engineering/TESTING_STRATEGY.md`; retain sanitized evidence in the handover checklist.
+- Prove duplicate token issue, concurrent reception actions, display reconnect, public-field minimization, consent/opt-out and provider failure before go-live.
+- Prove a duplicate notification request/callback cannot create a second message and no public response contains patient contact data.
+- No clinical diagnosis, hospital integration or guaranteed ETA claim. Agree numeric targets using a representative test queue before acceptance.
 
 ## Dependencies and launch constraints
-- Do not show patient names on public displays.
-- ETA is approximate.
-- Reconnect must reload authoritative queue state.
+
+- The client supplies token reset/sequence, queue order, recall/skip rules, public fields, ETA wording/algorithm, notification provider/template/consent, reconnect behavior and reception permissions (`PILOT_SPEC.md` §3).
+- One clinic, one queue, one reception role, one public display, one WhatsApp number/template and one production environment.
+- No clinical diagnosis, hospital integrations or guaranteed ten-minute estimates.
 
 ## Non-functional baseline
-Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable primary screens where a web UI is included. Baseline workload is one business and the explicit limits above, not an unlimited multi-tenant SaaS. Availability, response-time and recovery SLAs are not sold at this price.
+
+Use HTTPS, server-side secrets, least-privileged reception access, queue version guards, input limits and audit trails for important writes. UI must expose empty/loading/error/reconnect states, keyboard-accessible controls and mobile-readable reception/display screens. Baseline workload is one clinic queue, not a hospital platform. Availability, response-time and recovery SLAs are not sold at this price.
 
 ## Decisions required before build
-Confirm actual client, user roles, permission matrix, sample inputs, provider eligibility, allowed data processing region, consent/retention policy, expected volume and acceptance signatory. Confirm whether original claims deferred by SCOPE.md need a separately priced phase.
+
+See `PILOT_SPEC.md` §3. CQ-01 through CQ-05 are unresolved build/acceptance blockers; CQ-06 is a commercial gate.

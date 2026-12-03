@@ -1,40 +1,48 @@
 # Architecture — ClinicQueue
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹28,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹28,000 envelope realistic. The list originally suggests: `Next.js, Node.js, WebSockets (Socket.io), Supabase`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → token, counter, alert → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with a bounded notification worker.** Modules: reception identity/queue configuration → token issue → queue operations/version guard → anonymous display projection → ETA/consent/notification → provider status → audit. Every mutation passes server-side validation and clinic-scope authorization. No clinical/hospital module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: reception token/queue action → PostgreSQL transaction/queue event → display projection and ETA evaluation → opted-in WhatsApp notification → provider status. Display updates use the simplest maintained polling/SSE mechanism approved in CQ-03. Provider failure leaves retryable notification state and never false success.
 
-## Conceptual data model
-- `Queue(date,clinicId)`
-- `Token(queueId,number,status)`
-- `Counter(queueId,currentTokenId)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Queue(id,businessId,name,status,tokenPrefix,sequenceRule,openHours)` — Reception read/write; Worker read; Public read approved status only.
+- `Token(id,queueId,businessDate,tokenNumber,status,contactRef,consent,issuedAt,version)` — Reception read/create/operate; Worker read eligible; Public read token number/status only through projection.
+- `QueueEvent(id,tokenId,actor,action,fromState,toState,reason,createdAt)` — Reception read; service append.
+- `Notification(id,tokenId,channel,templateVersion,idempotencyKey,providerReference,status,sanitizedError,nextAttemptAt)` — Reception read/retry; Worker create/update; Patient receives own message only.
+- `ProviderEvent(id,businessId,providerEventId,payloadHash,processedAt)` — Worker create; unique provider event ID.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Reception read; service append. Redact contacts/provider secrets.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Unique queue + business date + token number and notification idempotency key. Contact data is not part of the public projection. Exact constraints/retention are implemented after CQ-01 to CQ-05 close.
 
 ## State flow and invariants
-`waiting → called → serving → completed;waiting → skipped → waiting`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+`waiting → called → serving → completed`; `waiting → skipped → waiting`
+
+- Token issue creates `waiting`; daily sequence/reset follows CQ-01.
+- Reception call: `waiting → called`; start: `called → serving`; finish: `serving → completed`.
+- Skip: `waiting/called → skipped`; approved recall returns `skipped → waiting` with the same token and audit, not a duplicate.
+- Notification state is separate from token state. Provider acceptance/delivery updates notification only.
+- Reconnect reads current queue version; duplicate issue/notification requests use idempotency keys and cannot duplicate tokens/messages.
+- Completed/skipped tokens are not callable without the approved recall path. Invalid transitions and stale versions are rejected.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-clinic scope. Every queue/token/notification query checks business ownership; public routes expose only the server-built anonymous projection.
+- Use one maintained reception auth mechanism with secure sessions. Worker may compute ETA/send notifications but cannot operate the queue. Public cannot access contacts or controls.
+- Verify notification delivery webhooks where available, validate consent/recipient/template and parameterize database access. Store provider credentials server-side and rotate at handover.
+- Record audit entries for issue, call, skip, recall, finish, notification and denied attempts. Redact patient contacts and message payloads from logs.
+- Use synthetic patients/provider test mode until production approval. Agree retention/backup and opt-out handling before live messages.
 
 ## Product-specific safety / design decisions
-- Do not show patient names on public displays.
-- ETA is approximate.
-- Reconnect must reload authoritative queue state.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Public display never exposes patient name, phone or clinical data.
+- ETA is an operational estimate, not a guaranteed ten-minute promise.
+- Notifications require opt-in and honor opt-out; provider failure never shows false success.
+- Queue mutations use version guards and audit; duplicate requests cannot duplicate tokens/messages.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.
