@@ -1,0 +1,129 @@
+{
+  "repoName": "book-clinicqueue",
+  "lane": "book",
+  "productName": "ClinicQueue",
+  "displayTitle": "ClinicQueue - Smart Token System",
+  "sourceFolder": "nestlancer-documentation/projects/14-clinicqueue",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "ClinicQueue - Smart Token System",
+    "description": "Clinics have crowded waiting halls. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Live token display, WhatsApp \"your turn in 10 mins\" alert.",
+    "intendedBuyer": "Clinic / Hospital OPD",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 12000,
+      "proposedPaise": 1200000,
+      "minPaise": 1200000,
+      "maxPaise": 1200000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Issue tokens for one clinic queue.",
+      "F2: Show live anonymous token display.",
+      "F3: Let reception call, skip and finish a token.",
+      "F4: Send opt-in estimated-turn notification."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 12000,
+    "totalPaise": 1200000,
+    "pilotLabel": "single-business MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 2400,
+        "unitPricePaise": 240000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 6600,
+        "unitPricePaise": 660000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 1800,
+        "unitPricePaise": 180000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 1200,
+        "unitPricePaise": 120000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 6000,
+        "paise": 600000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 6000,
+        "paise": 600000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Clinical diagnosis, hospital integrations, guaranteed ten-minute estimates. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed ClinicQueue pilot for Clinic / Hospital OPD",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Do not show patient names on public displays.",
+      "ETA is approximate.",
+      "Reconnect must reload authoritative queue state."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
