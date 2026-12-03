@@ -23,8 +23,8 @@ Live token display, WhatsApp "your turn in 10 mins" alert.
 - **F4:** Send opt-in estimated-turn notification.
 
 ## Budget the request would carry
-- Proposed: ₹12,000
-- Same amount in paise for `POST /requests`: 1200000
+- Proposed: ₹28,000
+- Same amount in paise for `POST /requests`: 2800000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

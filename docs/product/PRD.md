@@ -1,6 +1,6 @@
 # Product requirements — ClinicQueue
 
-Status: approved for build. Budget envelope: ₹12,000.
+Status: approved for build. Budget envelope: ₹28,000.
 
 ## Business problem
 Clinics have crowded waiting halls. The original business claims are supplied assumptions, not independently validated market statistics.
